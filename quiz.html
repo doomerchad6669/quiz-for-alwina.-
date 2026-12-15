@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Alwina!</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #fff8f4;
+    color: #493536;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 550px;
+    margin: 35px auto;
+    background: #fff;
+    padding: 28px 22px;
+    border-radius: 22px;
+    box-shadow: 0 8px 30px #9b55551c;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+header .heart {
+    font-size: 38px;
+    color: #d65b69;
+}
+
+h1 {
+    color: #b94b5b;
+    font-size: 27px;
+    margin: 10px 0;
+}
+
+.subtitle {
+    color: #927b7b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #987b7b;
+    margin-bottom: 9px;
+}
+
+.progress-bar {
+    height: 7px;
+    background: #f5e5e3;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #d66b78;
+    transition: width .3s;
+}
+
+#question {
+    font-size: 20px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.options {
+    display: grid;
+    gap: 12px;
+}
+
+.option {
+    width: 100%;
+    padding: 15px;
+    border: 1.5px solid #f0d9d7;
+    border-radius: 13px;
+    background: #fffaf9;
+    color: #604849;
+    text-align: left;
+    font-size: 15px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.option:active {
+    transform: scale(.98);
+}
+
+.option:hover {
+    background: #fff0ef;
+    border-color: #d66b78;
+}
+
+.option:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.option.correct {
+    background: #e9f5e9;
+    border-color: #78aa7b;
+}
+
+.option.wrong {
+    background: #fff0ef;
+    border-color: #d66b78;
+}
+
+.feedback {
+    display: none;
+    padding: 14px;
+    margin-top: 18px;
+    border-radius: 12px;
+    background: #fff3f1;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.next-btn, .start-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 13px;
+    background: #c65c6b;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+.next-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+#quiz, #result {
+    display: none;
+}
+
+#start-screen, #result {
+    text-align: center;
+}
+
+.result-score {
+    font-size: 48px;
+    color: #c65c6b;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.result-message {
+    line-height: 1.7;
+    color: #806b6b;
+    font-size: 15px;
+}
+
+.small {
+    margin-top: 20px;
+    color: #b18f8f;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="heart">♥</div>
+    <h1>happy birthday, alwina!</h1>
+    <p class="subtitle">
+        a little birthday quiz.<br>
+        let's see how well you know your own story!
+    </p>
+</header>
+
+<div id="start-screen">
+    <h2>are you ready?</h2>
+    <p class="subtitle" style="margin-top:12px">
+        15 questions, a little challenge, and a birthday surprise waiting at the end.
+    </p>
+    <button class="start-btn" onclick="startQuiz()">start the quiz ♥</button>
+</div>
+
+<div id="quiz">
+
+    <div class="progress-info">
+        <span id="question-number">question 1 of 15</span>
+        <span id="score">score: 0</span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <h2 id="question"></h2>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()" disabled>
+        next question →
+    </button>
+</div>
+
+<div id="result">
+    <div class="heart" style="font-size:50px">♥</div>
+    <h2>you made it!</h2>
+    <div class="result-score" id="final-score"></div>
+    <p class="result-message" id="result-message"></p>
+    <button class="start-btn" onclick="restartQuiz()">try again</button>
+    <p class="small">made with love for your special day.</p>
+</div>
+
+</div>
+
+<script>
+const questions = [
+    {
+        question: "when is alwina's birthday?",
+        options: ["december 10", "december 15", "december 20", "december 25"],
+        answer: 1,
+        explanation: "december 15 — the day this little quiz is celebrating!"
+    },
+    {
+        question: "what is alwina's favorite color?",
+        options: ["pink", "blue", "red", "purple"],
+        answer: 2,
+        explanation: "red! a color that suits her."
+    },
+    {
+        question: "what is alwina's height?",
+        options: ["4'10", "5'0", "5'2", "5'4"],
+        answer: 1,
+        explanation: "around 5'0!"
+    },
+    {
+        question: "which role does alwina usually play in honor of kings?",
+        options: ["mage", "marksman", "assassin", "fighter"],
+        answer: 1,
+        explanation: "marksman!"
+    },
+    {
+        question: "which hero does alwina use in honor of kings?",
+        options: ["consort yu", "angela", "da ji", "luban no. 7"],
+        answer: 0,
+        explanation: "consort yu!"
+    },
+    {
+        question: "what course is alwina taking?",
+        options: ["engineering", "education", "nursing", "information technology"],
+        answer: 1,
+        explanation: "education!"
+    },
+    {
+        question: "what year is alwina in?",
+        options: ["second year", "third year", "fourth year", "first year"],
+        answer: 2,
+        explanation: "fourth year!"
+    },
+    {
+        question: "where does alwina live?",
+        options: ["calamba", "santa rosa, laguna", "manila", "naga"],
+        answer: 1,
+        explanation: "santa rosa, laguna!"
+    },
+    {
+        question: "what kind of hair does alwina have?",
+        options: ["straight", "curly", "wavy", "very short"],
+        answer: 2,
+        explanation: "wavy hair!"
+    },
+    {
+        question: "when did you first meet?",
+        options: ["january 15", "january 31", "february 14", "july 15"],
+        answer: 1,
+        explanation: "january 31 — the beginning of your story."
+    },
+    {
+        question: "what date did alwina give you a chance?",
+        options: ["june 15", "july 1", "july 15", "august 15"],
+        answer: 2,
+        explanation: "july 15 — a date worth remembering."
+    },
+    {
+        question: "what was the famous one-word question?",
+        options: ["why?", "bakit?", "paano?", "saan?"],
+        answer: 1,
+        explanation: "bakit? because of one word, you got this far."
+    },
+    {
+        question: "what does alwina enjoy playing?",
+        options: ["mobile legends", "honor of kings", "genshin impact", "minecraft"],
+        answer: 1,
+        explanation: "honor of kings!"
+    },
+    {
+        question: "what kind of gift did alwina like?",
+        options: ["make up", "expensive watch", "gaming chair", "new phone"],
+        answer: 0,
+        explanation: "pampaganda!"
+    },
+    {
+        question: "what is the most important thing about birthdays?",
+        options: [
+            "the number of gifts",
+            "the biggest celebration",
+            "being remembered and appreciated",
+            "having the most expensive cake"
+        ],
+        answer: 2,
+        explanation: "being remembered and appreciated. that's what this little quiz is about."
+    }
+];
+
+let currentQuestion = 0;
+let totalScore = 0;
+let answered = false;
+
+function startQuiz() {
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+    showQuestion();
+}
+
+function showQuestion() {
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("question-number").textContent =
+        `question ${currentQuestion + 1} of ${questions.length}`;
+
+    document.getElementById("score").textContent = `score: ${totalScore}`;
+
+    document.getElementById("progress").style.width =
+        `${(currentQuestion / questions.length) * 100}%`;
+
+    document.getElementById("question").textContent = q.question;
+
+    document.getElementById("feedback").style.display = "none";
+    document.getElementById("next-btn").disabled = true;
+
+    const optionsContainer = document.getElementById("options");
+    optionsContainer.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = option;
+        button.onclick = () => selectAnswer(index, button);
+        optionsContainer.appendChild(button);
+    });
+
+    document.getElementById("next-btn").textContent =
+        currentQuestion === questions.length - 1
+        ? "see my result ♥"
+        : "next question →";
+}
+
+function selectAnswer(index, selectedButton) {
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[currentQuestion];
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach((button, i) => {
+        button.disabled = true;
+
+        if (i === q.answer) {
+            button.classList.add("correct");
+        }
+    });
+
+    const feedback = document.getElementById("feedback");
+
+    if (index === q.answer) {
+        totalScore++;
+        selectedButton.classList.add("correct");
+        feedback.textContent = "correct! ♥ " + q.explanation;
+    } else {
+        selectedButton.classList.add("wrong");
+        feedback.textContent = "not quite! " + q.explanation;
+    }
+
+    feedback.style.display = "block";
+    document.getElementById("score").textContent = `score: ${totalScore}`;
+    document.getElementById("next-btn").disabled = false;
+}
+
+function nextQuestion() {
+    if (!answered) return;
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("progress").style.width = "100%";
+    document.getElementById("final-score").textContent =
+        `${totalScore}/${questions.length}`;
+
+    let message = "";
+
+    if (totalScore === 15) {
+        message = "perfect score! you know your story by heart. happy birthday, alwina! ♥";
+    } else if (totalScore >= 11) {
+        message = "amazing! you know a lot about yourself. hope your birthday is just as wonderful as you are.";
+    } else if (totalScore >= 6) {
+        message = "not bad! there's still more to discover. enjoy your special day!";
+    } else {
+        message = "looks like there's more to learn! but hey, today is all about celebrating you. happy birthday!";
+    }
+
+    document.getElementById("result-message").textContent = message;
+}
+
+function restartQuiz() {
+    currentQuestion = 0;
+    totalScore = 0;
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+
+    showQuestion();
+}
+</script>
+
+</body>
+</html>
